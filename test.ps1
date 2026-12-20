@@ -32,7 +32,7 @@ nssm set $serviceName AppParameters `
 nssm set $serviceName AppEnvironmentExtra `
     RUST_LOG=warn `
     RUSTFS_ACCESS_KEY=admin `
-    RUSTFS_SECRET_KEY=admin
+    RUSTFS_SECRET_KEY=password
 nssm set $serviceName AppDirectory $serviceHome
 nssm set $serviceName Start SERVICE_AUTO_START
 nssm set $serviceName AppRotateFiles 1
@@ -64,7 +64,7 @@ if ($result -ne '[SC] ChangeServiceConfig2 SUCCESS') {
     Grant-CPermission $_ $env:USERNAME FullControl
 }
 # see https://github.com/rustfs/rustfs/releases
-$archiveVersion = '1.0.6'
+$archiveVersion = '1.1.0'
 $archiveUrl = "https://github.com/rustfs/rustfs/releases/download/$archiveVersion/rustfs-windows-x86_64-v$archiveVersion.zip"
 $archivePath = "$env:TEMP\$(Split-Path -Leaf $archiveUrl)"
 (New-Object Net.WebClient).DownloadFile($archiveUrl, $archivePath)
@@ -79,7 +79,7 @@ $archivePath = "$env:TEMP\$(Split-Path -Leaf $archiveUrl)"
 Expand-Archive $archivePath -DestinationPath "$serviceHome\bin"
 Remove-Item $archivePath
 Start-Service $serviceName
-&$rc alias set local http://localhost:9000 admin admin
+&$rc alias set local http://localhost:9000 admin password
 &$rc admin info server local
 &$rc mb local/test
 # allow anonymous access to bucket content.

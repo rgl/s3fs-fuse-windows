@@ -7,7 +7,7 @@ Vagrant.configure(2) do |config|
     lv.keymap = "pt"
     config.vm.synced_folder ".", "/vagrant", type: "smb", smb_username: ENV["USER"], smb_password: ENV["VAGRANT_SMB_PASSWORD"]
   end
-  config.vm.provision "shell", inline: "$env:chocolateyVersion = '2.7.5'; Invoke-Expression (New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1')", name: "Install Chocolatey"
+  config.vm.provision "shell", inline: "$env:chocolateyVersion = '2.8.0'; Invoke-Expression (New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1')", name: "Install Chocolatey"
   config.vm.provision "shell", path: "setup.ps1"
   config.vm.provision "shell", path: "build.ps1"
   config.vm.provision "shell", path: "test.ps1"

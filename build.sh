@@ -2,7 +2,7 @@
 set -eux
 
 # see https://github.com/s3fs-fuse/s3fs-fuse/releases
-S3FS_VERSION="v1.97"
+S3FS_VERSION="v1.98"
 
 # install the winfsp dependency.
 # see https://github.com/winfsp/winfsp/releases/tag/v2.2
@@ -20,6 +20,7 @@ pacman --noconfirm --needed -Sy \
     make \
     openssl-devel \
     pkg-config \
+    unzip \
     zip
 
 # download the source-code.
@@ -30,27 +31,12 @@ rm -rf s3fs-fuse
 git clone --branch "$S3FS_VERSION" --depth 1 https://github.com/s3fs-fuse/s3fs-fuse
 pushd s3fs-fuse
 
-# create the fuse3 pkg-config definition.
-cp -r "/c/Program Files (x86)/WinFsp" WinFsp
-# see https://github.com/winfsp/winfsp/blob/v2.2/src/dll/fuse3/fuse3.pc.in
-cat > ./fuse3.pc << 'EOS'
-arch=x64
-prefix=${pcfiledir}/WinFsp
-incdir=${prefix}/inc/fuse3
-implib=${prefix}/bin/winfsp-${arch}.dll
-
-Name: fuse3
-Description: WinFsp FUSE3 compatible API
-Version: 3.2
-URL: https://github.com/winfsp/winfsp
-Libs: "${implib}"
-Cflags: -I"${incdir}"
-EOS
-
 # build.
 # see https://github.com/s3fs-fuse/s3fs-fuse/blob/master/COMPILATION.md#compilation-on-windows-using-msys2
+cp -r "/c/Program Files (x86)/WinFsp" WinFsp
 ./autogen.sh
-PKG_CONFIG_PATH="${PKG_CONFIG_PATH:-}:$(pwd)" ./configure
+PKG_CONFIG_PATH="${PKG_CONFIG_PATH:-}:$(pwd)/WinFsp/lib" ./configure
+sed -i -E 's,#define HAVE_FALLOCATE 1,/* #undef HAVE_FALLOCATE */,g' config.h
 make CXXFLAGS="-include climits -I/usr/include"
 
 # package.

@@ -12,7 +12,7 @@ Download a release, e.g.:
 
 ```powershell
 # see https://github.com/rgl/s3fs-fuse-windows/releases
-$version = "1.97.20270724"
+$version = "1.98.20261220"
 $url = "https://github.com/rgl/s3fs-fuse-windows/releases/download/v$version/s3fs-fuse.zip"
 $d = "$PWD\tmp\s3fs-fuse"
 $z = "$d\s3fs-fuse.zip"
